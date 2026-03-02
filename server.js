@@ -1,12 +1,21 @@
-// importiamo il modulo di websocket
+const fs = require('fs');
+const https = require('https');
 const WebSocket = require('ws');
 
-// 1. Creazione del server WebSocket nel porto 8080
-const wss = new WebSocket.Server({ port: 8080 });
+// Cargar certificado y clave
+const server = https.createServer({
+    key: fs.readFileSync('key.pem'),
+    cert: fs.readFileSync('cert.pem')
+});
 
-console.log("🚀 Servidor WebSocket iniciado en ws://localhost:8080");
+// Crear servidor WSS
+const wss = new WebSocket.Server({ server });
 
-// Función para generar datos aleatorios
+server.listen(8443, () => {
+    console.log("🚀 Servidor WSS iniciado en wss://localhost:8443");
+});
+
+// Función para generar datos
 const generarDatos = () => {
     const nombres = ["Sensor_Alfa", "Sensor_Beta", "Sensor_Gamma", "Sensor_Delta"];
     return JSON.stringify({
@@ -17,9 +26,8 @@ const generarDatos = () => {
 };
 
 wss.on('connection', (ws) => {
-    console.log("✅ Nuevo cliente conectado");
+    console.log("✅ Cliente conectado por WSS");
 
-    // 2. Si invia i dati ogni 2 secondi
     const intervalo = setInterval(() => {
         if (ws.readyState === WebSocket.OPEN) {
             ws.send(generarDatos());
